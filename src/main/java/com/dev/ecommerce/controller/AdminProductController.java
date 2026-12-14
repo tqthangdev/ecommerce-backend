@@ -34,7 +34,12 @@ public class AdminProductController {
 
     @GetMapping
     @Operation(summary = "Get all products (admin)")
-    public ApiResponse<PageResponse<ProductResponse>> getAll(@Valid @ModelAttribute ProductSearchRequest request) {
+    public ApiResponse<PageResponse<ProductResponse>> getAll(
+            @Valid @ModelAttribute ProductSearchRequest request,
+            @RequestParam(required = false) Boolean active
+    ) {
+        // Admin sees all products by default; an explicit active filter is still respected.
+        request.setActive(active);
         return ApiResponse.success("Products fetched", productService.search(request));
     }
 
