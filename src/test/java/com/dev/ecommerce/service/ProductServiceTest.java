@@ -1,6 +1,7 @@
 package com.dev.ecommerce.service;
 
 import com.dev.ecommerce.dto.request.ProductRequest;
+import com.dev.ecommerce.dto.request.ProductUpdateRequest;
 import com.dev.ecommerce.dto.request.ProductSearchRequest;
 import com.dev.ecommerce.dto.request.ProductVariantRequest;
 import com.dev.ecommerce.dto.response.PageResponse;
@@ -149,7 +150,7 @@ class ProductServiceTest {
 
     @Test
     void update_shouldUpdateProductFields() {
-        ProductRequest request = makeRequest();
+        ProductUpdateRequest request = makeUpdateRequest();
         request.setName("iPhone 16");
 
         when(productRepository.findById(1L)).thenReturn(Optional.of(product));
@@ -168,7 +169,7 @@ class ProductServiceTest {
 
     @Test
     void update_shouldThrowWhenProductNotFound() {
-        ProductRequest request = makeRequest();
+        ProductUpdateRequest request = makeUpdateRequest();
         when(productRepository.findById(99L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> productService.update(99L, request))
@@ -518,6 +519,17 @@ class ProductServiceTest {
     }
 
     // --- HELPERS ---
+
+    private ProductUpdateRequest makeUpdateRequest() {
+        ProductUpdateRequest request = new ProductUpdateRequest();
+        request.setName("iPhone 15");
+        request.setDescription("Apple smartphone");
+        request.setCategoryId(1L);
+        request.setBrandId(1L);
+        request.setActive(true);
+        request.setFeatured(false);
+        return request;
+    }
 
     private ProductRequest makeRequest() {
         ProductRequest request = new ProductRequest();

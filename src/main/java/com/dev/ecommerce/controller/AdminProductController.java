@@ -2,6 +2,7 @@ package com.dev.ecommerce.controller;
 
 import com.dev.ecommerce.common.ApiResponse;
 import com.dev.ecommerce.dto.request.ProductRequest;
+import com.dev.ecommerce.dto.request.ProductUpdateRequest;
 import com.dev.ecommerce.dto.request.ProductSearchRequest;
 import com.dev.ecommerce.dto.request.ProductVariantRequest;
 import com.dev.ecommerce.dto.request.ProductImageUrlRequest;
@@ -52,7 +53,7 @@ public class AdminProductController {
 
     @PutMapping("/{id}")
     @Operation(summary = "Update a product")
-    public ApiResponse<ProductResponse> update(@PathVariable Long id, @Valid @RequestBody ProductRequest request) {
+    public ApiResponse<ProductResponse> update(@PathVariable Long id, @Valid @RequestBody ProductUpdateRequest request) {
         return ApiResponse.success("Product updated", productService.update(id, request));
     }
 

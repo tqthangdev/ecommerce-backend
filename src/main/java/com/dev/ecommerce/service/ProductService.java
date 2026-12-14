@@ -2,6 +2,7 @@ package com.dev.ecommerce.service;
 
 import com.dev.ecommerce.config.CacheConfig;
 import com.dev.ecommerce.dto.request.ProductRequest;
+import com.dev.ecommerce.dto.request.ProductUpdateRequest;
 import com.dev.ecommerce.dto.request.ProductSearchRequest;
 import com.dev.ecommerce.dto.request.ProductVariantRequest;
 import com.dev.ecommerce.dto.response.PageResponse;
@@ -103,7 +104,7 @@ public class ProductService {
 
     @Transactional
     @CacheEvict(value = {CacheConfig.CACHE_PRODUCTS, CacheConfig.CACHE_PRODUCT_DETAIL}, allEntries = true)
-    public ProductResponse update(Long id, ProductRequest request) {
+    public ProductResponse update(Long id, ProductUpdateRequest request) {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product", id));
 
