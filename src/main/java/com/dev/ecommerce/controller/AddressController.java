@@ -40,13 +40,16 @@ public class AddressController {
 
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Create address")
+    @Operation(summary = "Create address (idempotent per user and request key)")
     public ApiResponse<AddressResponse> create(
             @AuthenticationPrincipal UserPrincipal principal,
+            @RequestHeader(value = "X-Idempotency-Key", required = false) String idempotencyKey,
             @Valid @RequestBody AddressRequest request
     ) {
-        return ApiResponse.success("Address created",
-                addressService.create(principal.getId(), request));
+        AddressResponse response = idempotencyKey == null
+                ? addressService.createLegacy(principal.getId(), request)
+                : addressService.create(principal.getId(), request, idempotencyKey);
+        return ApiResponse.success("Address created", response);
     }
 
     @PutMapping("/{id}")

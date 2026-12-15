@@ -5,6 +5,7 @@ import com.dev.ecommerce.entity.Order;
 import com.dev.ecommerce.entity.OrderItem;
 import com.dev.ecommerce.entity.IdempotencyRecord;
 import com.dev.ecommerce.repository.IdempotencyRepository;
+import com.dev.ecommerce.repository.AddressIdempotencyRepository;
 import com.dev.ecommerce.repository.OrderRepository;
 import com.dev.ecommerce.service.InventoryService;
 import com.dev.ecommerce.service.PaymentService;
@@ -29,6 +30,7 @@ public class OrderScheduler {
     private final InventoryService inventoryService;
     private final PaymentService paymentService;
     private final IdempotencyRepository idempotencyRepository;
+    private final AddressIdempotencyRepository addressIdempotencyRepository;
     private final RedisTemplate<String, Object> redisTemplate;
 
     private static final int PENDING_ORDER_TIMEOUT_MINUTES = 30;
@@ -80,6 +82,15 @@ public class OrderScheduler {
         int deleted = idempotencyRepository.deleteExpiredRecords(LocalDateTime.now());
         if (deleted > 0) {
             log.info("Cleaned up {} expired idempotency records", deleted);
+        }
+    }
+
+    @Scheduled(cron = "0 10 3 * * ?") // 3:10 AM daily
+    @Transactional
+    public void cleanupExpiredAddressIdempotencyRecords() {
+        int deleted = addressIdempotencyRepository.deleteExpiredRecords(LocalDateTime.now());
+        if (deleted > 0) {
+            log.info("Cleaned up {} expired address idempotency records", deleted);
         }
     }
 

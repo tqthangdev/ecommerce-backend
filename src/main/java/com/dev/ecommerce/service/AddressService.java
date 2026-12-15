@@ -3,13 +3,10 @@ package com.dev.ecommerce.service;
 import com.dev.ecommerce.dto.request.AddressRequest;
 import com.dev.ecommerce.dto.response.AddressResponse;
 import com.dev.ecommerce.entity.Address;
-import com.dev.ecommerce.entity.User;
-import com.dev.ecommerce.exception.BusinessException;
 import com.dev.ecommerce.exception.ResourceNotFoundException;
 import com.dev.ecommerce.repository.AddressRepository;
-import com.dev.ecommerce.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,36 +17,22 @@ import java.util.List;
 public class AddressService {
 
     private final AddressRepository addressRepository;
-    private final UserRepository userRepository;
+    private final AddressCreationTransaction addressCreationTransaction;
 
-    @Transactional
-    public AddressResponse create(Long userId, AddressRequest request) {
-        User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ResourceNotFoundException("User", userId));
+    public AddressResponse createLegacy(Long userId, AddressRequest request) {
+        return addressCreationTransaction.createLegacy(userId, request);
+    }
 
-        boolean shouldBeDefault = Boolean.TRUE.equals(request.getSetAsDefault())
-                || addressRepository.countByUserId(userId) == 0;
-
-        if (shouldBeDefault) {
-            addressRepository.clearDefaultForUser(userId);
+    public AddressResponse create(Long userId, AddressRequest request, String idempotencyKey) {
+        try {
+            return addressCreationTransaction.create(userId, request, idempotencyKey);
+        } catch (DataIntegrityViolationException exception) {
+            // A concurrent request with the same user/operation/key may have committed
+            // first. Its unique-key insert makes this transaction roll back, including
+            // the Address row; read the committed result in a fresh transaction.
+            return addressCreationTransaction.findReplay(userId, request, idempotencyKey)
+                    .orElseThrow(() -> exception);
         }
-
-        Address address = new Address(
-                user,
-                request.getRecipientName(),
-                request.getPhone(),
-                request.getProvinceCode(),
-                request.getProvinceName(),
-                request.getDistrictCode(),
-                request.getDistrictName(),
-                request.getWardCode(),
-                request.getWardName(),
-                request.getStreetAddress()
-        );
-        address.setDefaultAddress(shouldBeDefault);
-        address.setLabel(request.getLabel());
-
-        return toResponse(addressRepository.save(address));
     }
 
     @Transactional(readOnly = true)
