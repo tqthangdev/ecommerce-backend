@@ -71,6 +71,8 @@ class ProductServiceTest {
     private FileStorageService fileStorageService;
     @Mock
     private SlugService slugService;
+    @Mock
+    private PromotionService promotionService;
 
     @InjectMocks
     private ProductService productService;
